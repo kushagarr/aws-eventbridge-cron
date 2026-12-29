@@ -70,6 +70,7 @@ import qualified Data.Text as T
 import Data.Text.Encoding (encodeUtf8)
 import Data.Time
   ( LocalTime(..)
+  , TimeZone
   , ZonedTime(..)
   , UTCTime(..)
   , timeOfDayToTime
@@ -101,7 +102,7 @@ instance Show Schedule where
     ", scheduleZoneLabel = " <> show scheduleZoneLabel <>
     "}"
 
--- | Construct a 'Schedule' from an existing 'CronExprT' and timezone label.
+-- | Construct a t'Schedule' from an existing 'CronExprT' and timezone label.
 --
 -- @tz@ ships with bindings for the entire IANA database through 'TZLabel'. The
 -- resulting schedule can be fed directly into the zone-aware 'nextRunTimes*'
@@ -113,7 +114,7 @@ scheduleFromExpr label expr = Schedule
   , scheduleZoneLabel = label
   }
 
--- | Construct a 'Schedule' directly from an IANA location name such as
+-- | Construct a t'Schedule' directly from an IANA location name such as
 -- @"America/New_York"@. This is a convenience wrapper over
 -- 'scheduleFromExpr' for callers that already store timezone identifiers as
 -- strings. Returns 'Left' when the name is unknown to the bundled tz database.
@@ -186,7 +187,7 @@ nextRunTimesLocalFromUTC base limit schedule =
 -- | Conversion helper.
 --
 -- Evaluate run times in the schedule's local timezone using an arbitrary
--- 'ZonedTime' base (the offset on the input is ignored; only the instant
+-- t'ZonedTime' base (the offset on the input is ignored; only the instant
 -- matters). Handy when you get user input such as "2025-11-01 09:00 EDT" and
 -- want to keep working in local values.
 --
@@ -226,7 +227,7 @@ nextRunTimesUTCFromLocal base limit schedule =
 
 -- | Conversion helper.
 --
--- Evaluate run times in UTC with a 'ZonedTime' base. Helpful when upstream APIs
+-- Evaluate run times in UTC with a t'ZonedTime' base. Helpful when upstream APIs
 -- hand you zoned timestamps and you want to compare the schedule against other
 -- UTC data.
 --
@@ -240,7 +241,7 @@ nextRunTimesUTCFromZoned base limit schedule =
 
 -- | Zoned-time primary helper.
 --
--- Evaluate run times as 'ZonedTime' values using a zoned base. This preserves
+-- Evaluate run times as t'ZonedTime' values using a zoned base. This preserves
 -- the original offset used for the base and propagates DST changes into the
 -- outputs, which is useful for logs or API responses that must mention the
 -- effective offset explicitly.
@@ -255,7 +256,7 @@ nextRunTimesZoned base limit schedule =
 
 -- | Conversion helper.
 --
--- Evaluate run times as 'ZonedTime' values from a UTC base.
+-- Evaluate run times as t'ZonedTime' values from a UTC base.
 --
 -- >>> let Right sched = scheduleFromText America__New_York "cron(0 9 * * ? *)"
 -- >>> let base = read "2025-11-01 12:30:00 UTC" :: UTCTime
@@ -267,7 +268,7 @@ nextRunTimesZonedFromUTC base limit schedule =
 
 -- | Conversion helper.
 --
--- Evaluate run times as 'ZonedTime' values from a local base.
+-- Evaluate run times as t'ZonedTime' values from a local base.
 --
 -- >>> let Right sched = scheduleFromText America__New_York "cron(0 9 * * ? *)"
 -- >>> let base = read "2025-11-01 09:00:00" :: LocalTime
@@ -301,6 +302,7 @@ localToZoned schedule local =
   let utcVal = localToUTC schedule local
       zone = scheduleZone schedule
       localWall = utcToLocalTimeTZ zone utcVal
+      tzInfo :: TimeZone
       tzInfo = timeZoneForUTCTime zone utcVal
    in ZonedTime localWall tzInfo
 

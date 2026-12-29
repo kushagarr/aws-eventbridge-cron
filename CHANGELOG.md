@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on Keep a Changelog and this project adheres to
 Semantic Versioning.
 
+## [0.2.0.1] - 2026-12-29
+### Changed
+- Widened dependency bounds to allow `megaparsec` 10.0, `QuickCheck` up to 2.19,
+	and `tasty-quickcheck` 0.11. No library API changes.
+- Bumped the `cabal.project` index-state to 2026-12-29, so development builds pick
+	up current releases, including newer `tzdata` timezone rules.
+- CI now tests GHC 9.12.5 (replacing 9.12.2) and 9.14.2. Releases are built with
+	GHC 9.14.2, and both workflows use cabal 3.16.1.0.
+- Dropped the redundant `-O2` flag from the benchmark suite.
+### Fixed
+- Haddock warnings for ambiguous and out-of-scope identifiers in
+	`AWS.EventBridge.Schedule`.
+
 ## [0.2.0.0] - 2025-11-22
 ### Changed
 - Reordered `nextRunTimes` and all schedule helper signatures to accept `(base -> limit -> schedule/expr)` so callers can compose with `>>=`/`fmap` without lambdas. This is a breaking change for all call sites, including the exported zone-aware helpers and benchmark functions.

@@ -1,6 +1,6 @@
 packages: .
 
 -- Pin to a recent Hackage index-state for reproducibility; adjust as needed.
-index-state: 2025-11-16T00:00:00Z
+index-state: 2026-12-29T00:00:00Z
 
 tests: True
